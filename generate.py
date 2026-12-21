@@ -1,6 +1,6 @@
 """Builds the animated SVG panels and README.md for the GitHub profile (github.com/tommm1207).
 
-Usage:  python generate.py [--accent green|cyan|amber|violet] [--out DIR] [--data data.json]
+Usage:  python generate.py [--accent cyan|green|amber|violet] [--out DIR] [--data data.json] [--static]
 
 The statistics come from data.json (GitHub GraphQL: contribution calendar, repositories, languages).
 Without data.json the script fetches it with the token in GH_TOKEN / GITHUB_TOKEN, or `gh auth token`.
@@ -76,20 +76,26 @@ def esc(s):
 
 
 def fetch_data(path):
+    """Public numbers only, so a run on GitHub Actions and a run on a laptop give the same picture."""
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))["data"]["viewer"]
+        d = json.loads(path.read_text(encoding="utf-8"))["data"]
+        return d.get("user") or d["viewer"]
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or subprocess.run(
         ["gh", "auth", "token"], capture_output=True, text=True).stdout.strip()
-    query = """query { viewer { login
-      contributionsCollection { totalCommitContributions totalPullRequestContributions
+    query = """query($login: String!) { user(login: $login) { login
+      contributionsCollection { totalCommitContributions totalPullRequestContributions restrictedContributionsCount
         contributionCalendar { totalContributions weeks { contributionDays { date contributionCount weekday } } } }
-      repositories(first:100, ownerAffiliations:OWNER, isFork:false) { totalCount nodes { name isPrivate stargazerCount
+      repositories(first:100, ownerAffiliations:OWNER, isFork:false, privacy:PUBLIC) { totalCount nodes { name isPrivate stargazerCount
         languages(first:10, orderBy:{field:SIZE,direction:DESC}) { edges { size node { name } } } } } } }"""
-    req = urllib.request.Request("https://api.github.com/graphql", data=json.dumps({"query": query}).encode(),
+    body = json.dumps({"query": query, "variables": {"login": LOGIN}}).encode()
+    req = urllib.request.Request("https://api.github.com/graphql", data=body,
                                  headers={"Authorization": f"bearer {token}", "User-Agent": "profile-readme"})
     raw = urllib.request.urlopen(req).read().decode()
+    reply = json.loads(raw)
+    if reply.get("errors") or not (reply.get("data") or {}).get("user"):
+        raise SystemExit(f"GitHub API did not return the profile data: {raw[:400]}")
     path.write_text(raw, encoding="utf-8")
-    return json.loads(raw)["data"]["viewer"]
+    return reply["data"]["user"]
 
 
 class Theme:
@@ -420,7 +426,7 @@ def readme():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--accent", default="green", choices=ACCENTS)
+    ap.add_argument("--accent", default="cyan", choices=ACCENTS)
     ap.add_argument("--out", default=str(HERE / "out"))
     ap.add_argument("--data", default=str(HERE / "data.json"))
     ap.add_argument("--static", action="store_true", help="no animation, for preview screenshots")
@@ -436,7 +442,12 @@ def main():
     for name, text in files.items():
         (out / "assets" / f"{name}.svg").write_text(text, encoding="utf-8")
     (out / "README.md").write_text(readme(), encoding="utf-8")
+    cc = data["contributionsCollection"]
     print(f"{len(files)} SVG files + README.md -> {out}")
+    print("commits", cc["totalCommitContributions"], "| pull requests", cc["totalPullRequestContributions"],
+          "| private contributions", cc.get("restrictedContributionsCount"),
+          "| calendar total", cc["contributionCalendar"]["totalContributions"],
+          "| public repos", data["repositories"]["totalCount"])
 
 
 if __name__ == "__main__":
