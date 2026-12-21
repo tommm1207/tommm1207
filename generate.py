@@ -21,6 +21,7 @@ ACCENTS = {  # accent, bright, dim
 BG, BORDER, FG, MUTED = "#0a0d12", "#1c2430", "#e6edf3", "#8b949e"
 
 NAME = "KHOI NGUYEN"
+ROLES = ["IC DESIGN", "FULL-STACK"]  # the LED line shows NAME, then a role, then NAME again, in a loop
 TAGLINE = ["Semiconductor IC Design undergraduate", "Full-stack and AI automation developer"]
 LOCATION = "Ho Chi Minh City, Vietnam"
 LINKEDIN = "https://www.linkedin.com/in/khoinguyennguyen85/"
@@ -68,6 +69,7 @@ GLYPHS = {
     "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
     "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001",
     "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
+    "-": "00000 00000 00000 11111 00000 00000 00000",
 }
 
 
@@ -161,26 +163,51 @@ def header(theme):
         else:
             out.append(f'<rect class="pin" x="{x}" y="{y}" width="{C}" height="{C}" fill="{theme.accent}" '
                        f'style="animation-delay:{kind[1] * 0.25:.2f}s"/>')
-    # LED name
+    # LED line: NAME, a role, NAME, the next role ... Every cell flickers when the text changes.
     P, C, ox, oy = 9, 7, 214, 38
-    cols = []
-    for ch in NAME:
-        if ch == " ":
-            cols += [[0] * 7] * 3
-            continue
-        rows = GLYPHS[ch].split()
-        for c in range(5):
-            cols.append([int(rows[r][c]) for r in range(7)])
-        cols.append([0] * 7)
-    cols = cols[:-1]
-    width = len(cols) * P
+    PHASE, T_IN, T_OUT = 6.0, 1.3, 0.8  # seconds a text stays, and the length of the flicker in and out
+
+    def columns(text):
+        cols = []
+        for ch in text:
+            if ch == " ":
+                cols += [[0] * 7] * 3
+                continue
+            rows = GLYPHS[ch].split()
+            for c in range(5):
+                cols.append([int(rows[r][c]) for r in range(7)])
+            cols.append([0] * 7)
+        return cols[:-1]
+
+    texts = []
+    for role in ROLES:
+        texts += [columns(NAME), columns(role)]
+    ncols = max(len(t) for t in texts)
+    width = ncols * P
+    total = PHASE * len(texts)
+
+    def keyframes(bits):
+        """Opacity over one loop for a cell that is lit (1) or dark (0) in each text."""
+        pts = []
+        for i, cur in enumerate(bits):
+            t0, t1, prev = i * PHASE, (i + 1) * PHASE, bits[i - 1]
+            flicker = (.9, .15, .9, .2, 1) if cur else (.8, 0, .7, 0, 0)
+            pts.append((t0, .1 if prev else 0))
+            pts += [(t0 + T_IN * f, v) for f, v in zip((.2, .4, .6, .8, 1), flicker)]
+            if cur:
+                pts += [(t1 - T_OUT, 1), (t1 - T_OUT * .7, .2), (t1 - T_OUT * .4, .9), (t1, .1)]
+            else:
+                pts += [(t1 - T_OUT, 0), (t1 - T_OUT * .6, .8), (t1 - T_OUT * .25, 0), (t1, 0)]
+        return "".join(f"{t / total * 100:.2f}%{{opacity:{v:g}}}" for t, v in pts[:-1]) + f"100%{{opacity:{pts[-1][1]:g}}}"
+
     out.append(f'<defs><pattern id="led" width="{P}" height="{P}" patternUnits="userSpaceOnUse">'
                f'<rect width="{C}" height="{C}" fill="{theme.accent}" opacity=".09"/></pattern></defs>'
                f'<rect x="{ox}" y="{oy}" width="{width}" height="{7 * P}" fill="url(#led)"/>')
-    lit = []
-    for c, col in enumerate(cols):
-        for r, on in enumerate(col):
-            cls = "on" if on else "off"
+    lit, patterns = [], {}
+    for c in range(ncols):
+        for r in range(7):
+            bits = tuple(t[c][r] if c < len(t) else 0 for t in texts)
+            cls = patterns.setdefault(bits, "k" + "".join(map(str, bits)))
             lit.append(f'<rect class="{cls}" x="{ox + c * P}" y="{oy + r * P}" width="{C}" height="{C}" '
                        f'style="animation-delay:{rnd.uniform(0, 0.9):.2f}s"/>')
     out.append(f'<g fill="{theme.accent}" style="filter:drop-shadow(0 0 3px {theme.accent})">{"".join(lit)}</g>')
@@ -190,15 +217,13 @@ def header(theme):
         y += 21
     out.append(f'<text class="m s" x="{ox}" y="{y + 2}"><tspan class="a">&#9679;</tspan> {esc(LOCATION)}</text>')
     css = """
-@keyframes on{0%{opacity:.1}2%{opacity:1}4%{opacity:.15}6%{opacity:.9}8%{opacity:.2}11%,90%{opacity:1}93%{opacity:.2}95%{opacity:.9}100%{opacity:.1}}
-@keyframes off{0%,12%,92%,100%{opacity:0}2%{opacity:.9}5%{opacity:0}7%{opacity:.7}9%{opacity:0}94%{opacity:.8}97%{opacity:0}}
 @keyframes pin{0%,30%,100%{opacity:.3}10%{opacity:1}}
 @keyframes die{0%,100%{opacity:.2}50%{opacity:.9}}
-.on{animation:on 14s infinite}
-.off{opacity:0;animation:off 14s infinite}
 .pin{opacity:.3;animation:pin 4s infinite}
 .die{opacity:.5;animation:die 3s infinite}
 """
+    for bits, cls in patterns.items():  # without animation the cell shows NAME, the first text
+        css += f"@keyframes {cls}{{{keyframes(bits)}}}\n.{cls}{{opacity:{bits[0]};animation:{cls} {total:g}s linear infinite}}\n"
     return svg(theme, W, h, f"Nguyen Khoi Nguyen (Tom). {TAGLINE[0]}. {TAGLINE[1]}. {LOCATION}.", "".join(out), css)
 
 
