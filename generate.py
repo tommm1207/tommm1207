@@ -43,7 +43,7 @@ PROJECTS = [  # file, title, description lines, tags, language, link
     ("p-portal", "Recruiting portal", ["Four portals on one platform for candidates,", "German employers, language schools and admins."],
      ["Node.js", "Express", "Zoho"], "JavaScript", None),
     ("p-stepper", "FPGA stepper-motor controller", ["5 Verilog RTL modules around a 4-state Moore FSM.", "I wrote the self-checking testbench."],
-     ["Verilog", "ModelSim", "FSM"], "Verilog", "https://github.com/tommm1207/FAP201_ProjectFinal"),
+     ["Verilog", "ModelSim", "FSM"], "Verilog", "https://github.com/tommm1207/fpga-stepper-pan-controller"),
     ("p-stockvn", "StockVN", ["Scanner for 1,800+ Vietnamese stock tickers", "with technical indicators and Telegram alerts."],
      ["FastAPI", "Gemini", "pytest"], "Python", "https://github.com/tommm1207/stockvn"),
     ("p-bot", "Translation bot", ["Telegram group translator for Vietnamese,", "German and English, with voice replies."],
