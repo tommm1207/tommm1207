@@ -38,7 +38,7 @@ LOG = [  # date, type, message
 STACK = ["TYPESCRIPT", "JAVASCRIPT", "PYTHON", "C / C++", "VERILOG", "SQL",
          "NODE.JS", "REACT", "NEXT.JS", "FASTAPI", "POSTGRESQL", "SUPABASE",
          "VIRTUOSO", "QUARTUS", "MODELSIM", "KICAD", "SOLIDWORKS", "ESP32",
-         "LINUX", "ARDUINO", "CLAUDE CODE", "CODEX", "GEMINI CLI", "MCP"]
+         "LINUX", "CLAUDE CODE", "CODEX", "GEMINI CLI", "ANTIGRAVITY", "MCP"]
 PROJECTS = [  # file, title, description lines, tags, language, link
     ("p-cdx", "CDX", ["Warehouse, HR, production and finance web app", "in daily use at a construction company."],
      ["React", "Supabase", "Hono"], "TypeScript", "https://github.com/tommm1207/CDX-Team"),
