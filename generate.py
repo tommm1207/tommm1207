@@ -431,21 +431,24 @@ def footer(theme):
 
 
 def readme():
+    def plain(img):  # GitHub links a bare README image to its own file; inside <picture> it stays unlinked
+        return f"<picture>{img}</picture>"
+
     lines = ['<div align="center">', "",
-             '<img src="assets/header.svg" width="100%" alt="Nguyen Khoi Nguyen (Tom): Semiconductor IC Design undergraduate at FPT University, full-stack and AI automation developer, Ho Chi Minh City">',
-             '<img src="assets/log.svg" width="100%" alt="Timeline: IC Design at FPT University since 2024, CDX platform, recruiting portal, BPSK transceiver on FPGA, IT lead of a three-developer team, Tomi desk device">',
-             '<img src="assets/stack.svg" width="100%" alt="Stack: ' + ", ".join(s.title() for s in STACK) + '">',
-             '<img src="assets/stats.svg" width="100%" alt="GitHub statistics and languages">',
-             '<img src="assets/activity.svg" width="100%" alt="Contribution activity in the last year">', ""]
+             plain('<img src="assets/header.svg" width="100%" alt="Nguyen Khoi Nguyen (Tom): Semiconductor IC Design undergraduate at FPT University, full-stack and AI automation developer, Ho Chi Minh City">'),
+             plain('<img src="assets/log.svg" width="100%" alt="Timeline: IC Design at FPT University since 2024, CDX platform, recruiting portal, BPSK transceiver on FPGA, IT lead of a three-developer team, Tomi desk device">'),
+             plain('<img src="assets/stack.svg" width="100%" alt="Stack: ' + ", ".join(s.title() for s in STACK) + '">'),
+             plain('<img src="assets/stats.svg" width="100%" alt="GitHub statistics and languages">'),
+             plain('<img src="assets/activity.svg" width="100%" alt="Contribution activity in the last year">'), ""]
     for i in range(0, len(PROJECTS), 2):
         row = []
         for f, name, desc, _, _, link in PROJECTS[i:i + 2]:
             img = f'<img src="assets/{f}.svg" width="49%" alt="{esc(name)}: {esc(" ".join(desc))}">'
-            row.append(f'<a href="{link}">{img}</a>' if link else img)
+            row.append(f'<a href="{link}">{img}</a>' if link else plain(img))
         lines.append(" ".join(row))
     lines += ["", f'<a href="{LINKEDIN}"><img src="assets/btn-linkedin.svg" height="40" alt="LinkedIn"></a> '
                   f'<a href="https://github.com/{LOGIN}?tab=repositories"><img src="assets/btn-repos.svg" height="40" alt="Repositories"></a>',
-              "", '<img src="assets/footer.svg" width="100%" alt="">', "", "</div>", ""]
+              "", plain('<img src="assets/footer.svg" width="100%" alt="">'), "", "</div>", ""]
     return "\n".join(lines)
 
 
