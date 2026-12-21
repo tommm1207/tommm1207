@@ -43,7 +43,7 @@ PROJECTS = [  # file, title, description lines, tags, language, link
     ("p-cdx", "CDX", ["Warehouse, HR, production and finance web app", "in daily use at a construction company."],
      ["React", "Supabase", "Hono"], "TypeScript", "https://github.com/tommm1207/CDX-Team"),
     ("p-portal", "Recruiting portal", ["Four portals on one platform for candidates,", "German employers, language schools and admins."],
-     ["Node.js", "Express", "Zoho"], "JavaScript", None),
+     ["Node.js", "Express", "Zoho"], "JavaScript", "https://github.com/tommm1207/recruiting-portal-showcase"),
     ("p-stepper", "FPGA stepper-motor controller", ["5 Verilog RTL modules around a 4-state Moore FSM.", "I wrote the self-checking testbench."],
      ["Verilog", "ModelSim", "FSM"], "Verilog", "https://github.com/tommm1207/fpga-stepper-pan-controller"),
     ("p-stockvn", "StockVN", ["Scanner for 1,800+ Vietnamese stock tickers", "with technical indicators and Telegram alerts."],
@@ -422,8 +422,9 @@ def card(theme, name, desc, tags, lang, link):
     w, h = 412, 132
     out = [f'<rect class="sq" x="20" y="19" width="9" height="9" fill="{theme.accent}"/>',
            f'<text x="38" y="28" font-size="14" font-weight="700">{esc(name)}</text>']
-    if not link:
-        out.append(f'<text class="m" x="{w - 20}" y="28" font-size="10" text-anchor="end">private repository</text>')
+    note = "private repository" if not link else "private code · screenshots" if link.endswith("-showcase") else ""
+    if note:
+        out.append(f'<text class="m" x="{w - 20}" y="28" font-size="10" text-anchor="end">{note}</text>')
     for i, line in enumerate(desc):
         out.append(f'<text x="20" y="{54 + i * 17}" font-size="11.5" opacity=".78">{esc(line)}</text>')
     x = 20
