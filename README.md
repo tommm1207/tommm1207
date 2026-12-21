@@ -2,7 +2,7 @@
 
 <picture><img src="assets/header.svg" width="100%" alt="Nguyen Khoi Nguyen (Tom): Semiconductor IC Design undergraduate at FPT University, full-stack and AI automation developer, Ho Chi Minh City"></picture>
 <picture><img src="assets/log.svg" width="100%" alt="Timeline: IC Design at FPT University since 2024, CDX platform, recruiting portal, BPSK transceiver on FPGA, IT lead of a three-developer team, Tomi desk device"></picture>
-<picture><img src="assets/stack.svg" width="100%" alt="Stack: Typescript, Javascript, Python, C / C++, Verilog, Sql, Node.Js, React, Next.Js, Fastapi, Postgresql, Supabase, Virtuoso, Quartus, Modelsim, Kicad, Solidworks, Esp32, Linux, Arduino, Claude Code, Codex, Gemini Cli, Mcp"></picture>
+<picture><img src="assets/stack.svg" width="100%" alt="Stack: Typescript, Javascript, Python, C / C++, Verilog, Sql, Node.Js, React, Next.Js, Fastapi, Postgresql, Supabase, Virtuoso, Quartus, Modelsim, Kicad, Solidworks, Esp32, Linux, Claude Code, Codex, Gemini Cli, Antigravity, Mcp"></picture>
 <picture><img src="assets/stats.svg" width="100%" alt="GitHub statistics and languages"></picture>
 <picture><img src="assets/activity.svg" width="100%" alt="Contribution activity in the last year"></picture>
 
