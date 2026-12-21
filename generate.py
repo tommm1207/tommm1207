@@ -6,7 +6,7 @@ The statistics come from data.json (GitHub GraphQL: contribution calendar, repos
 Without data.json the script fetches it with the token in GH_TOKEN / GITHUB_TOKEN, or `gh auth token`.
 GitHub shows SVG files as images, so everything here is plain SVG with CSS animation: no script, no web font.
 """
-import argparse, datetime as dt, html, json, math, os, random, subprocess, urllib.request
+import argparse, datetime as dt, html, json, math, os, random, re, subprocess, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -78,7 +78,7 @@ def esc(s):
 
 
 def fetch_data(path):
-    """Public numbers only, so a run on GitHub Actions and a run on a laptop give the same picture."""
+    """Numbers a visitor sees on the profile page, so a run on GitHub Actions and a run on a laptop agree."""
     if path.exists():
         d = json.loads(path.read_text(encoding="utf-8"))["data"]
         return d.get("user") or d["viewer"]
@@ -96,8 +96,32 @@ def fetch_data(path):
     reply = json.loads(raw)
     if reply.get("errors") or not (reply.get("data") or {}).get("user"):
         raise SystemExit(f"GitHub API did not return the profile data: {raw[:400]}")
-    path.write_text(raw, encoding="utf-8")
+    profile_calendar(reply["data"]["user"]["contributionsCollection"]["contributionCalendar"])
+    path.write_text(json.dumps(reply), encoding="utf-8")
     return reply["data"]["user"]
+
+
+def profile_calendar(cal):
+    """The API hides private contributions from every token but the owner's own, so the Actions token
+    counts fewer days than the profile page shows. The public calendar page has the same per-day counts
+    as the profile; take them from there, and keep the API numbers if that page cannot be read."""
+    try:
+        req = urllib.request.Request(f"https://github.com/users/{LOGIN}/contributions",
+                                     headers={"User-Agent": "profile-readme"})
+        page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+        cell = dict(re.findall(r'data-date="(\d{4}-\d\d-\d\d)"[^>]*\bid="([^"]+)"', page))
+        tips = dict(re.findall(r'<tool-tip[^>]*\bfor="([^"]+)"[^>]*>\s*(\d+|No) contributions? on', page))
+        count = {day: 0 if tips[i] == "No" else int(tips[i]) for day, i in cell.items() if i in tips}
+    except Exception as e:  # network error or a changed page layout
+        print("profile calendar not read, keeping API counts:", e)
+        return
+    days = [d for w in cal["weeks"] for d in w["contributionDays"]]
+    if sum(d["date"] in count for d in days) < len(days) - 7 or sum(count.values()) < cal["totalContributions"]:
+        print("profile calendar does not match the API calendar, keeping API counts")
+        return
+    for d in days:
+        d["contributionCount"] = count.get(d["date"], d["contributionCount"])
+    cal["totalContributions"] = sum(d["contributionCount"] for d in days)
 
 
 class Theme:
