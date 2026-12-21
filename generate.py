@@ -253,7 +253,7 @@ def stats(theme, data):
         n = 0 if v == 0 else max(1, round(9 * math.log1p(v) / math.log1p(vmax)))
         for k in range(n):
             y = base - (k + 1) * (bh + gap)
-            out.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" fill="{theme.accent}" opacity="{0.45 + 0.55 * (k + 1) / 9:.2f}" '
+            out.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" fill="{theme.accent}" fill-opacity="{0.45 + 0.55 * (k + 1) / 9:.2f}" '
                        f'style="animation:pop .3s both;animation-delay:{0.15 * i + 0.06 * k:.2f}s"/>')
         out.append(f'<text class="b" x="{x + bw / 2}" y="{base - n * (bh + gap) - 8}" font-size="14" font-weight="700" text-anchor="middle">{v:,}</text>')
         out.append(f'<text class="m s" x="{x + bw / 2}" y="{base + 16}" text-anchor="middle">{name}</text>')
@@ -285,7 +285,7 @@ def stats(theme, data):
             f, o = theme.accent, shades[li]
         else:
             f, o = MUTED, .35
-        out.append(f'<rect x="{lx + c * pitch}" y="{oy + r * pitch}" width="{cell}" height="{cell}" fill="{f}" opacity="{o}" '
+        out.append(f'<rect x="{lx + c * pitch}" y="{oy + r * pitch}" width="{cell}" height="{cell}" fill="{f}" fill-opacity="{o}" '
                    f'style="animation:pop .3s both;animation-delay:{0.012 * k:.2f}s"/>')
     for i, (name, p) in enumerate(legend):
         y = oy + 12 + i * 26
@@ -336,7 +336,7 @@ def activity(theme, data):
         for d in w["contributionDays"]:
             lv = level(d["contributionCount"])
             x, y = ox + c * pitch, oy + d["weekday"] * pitch
-            fill = f'fill="#ffffff" opacity=".06"' if lv == 0 else f'fill="{theme.accent}" opacity="{(.3, .5, .75, 1)[lv - 1]}"'
+            fill = f'fill="#ffffff" fill-opacity=".06"' if lv == 0 else f'fill="{theme.accent}" fill-opacity="{(.3, .5, .75, 1)[lv - 1]}"'
             stroke = f' stroke="{FG}" stroke-width="1"' if idx in longest else ""
             out.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="1.5" {fill}{stroke} '
                        f'style="animation:pop .4s both;animation-delay:{0.02 * c:.2f}s"/>')
